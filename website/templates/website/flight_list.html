@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Uçuşlar</title>
+</head>
+<body>
+<h1>Tüm Uçuşlar</h1>
+
+<table border="1">
+    <tr>
+        <th>Uçuş</th>
+        <th>Kalkış</th>
+        <th>Varış</th>
+        <th>Kalkış Saati</th>
+        <th>Rezerve Et</th>
+    </tr>
+
+    {% for flight in flights %}
+    <tr>
+        <td>{{ flight.flight_number }}</td>
+        <td>{{ flight.departure }}</td>
+        <td>{{ flight.destination }}</td>
+        <td>{{ flight.departure_time }}</td>
+        <td>
+            <a href="/reserve/{{ flight.id }}/">Rezerve Et</a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">Hiç uçuş yok.</td></tr>
+    {% endfor %}
+</table>
+
+<br>
+<a href="/">Ana Sayfa</a>
+</body>
+</html>

@@ -1,0 +1,100 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Uçuşlar</title>
+    <link rel="stylesheet" href="{% static 'flights/styles.css' %}">
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f0f2f5; margin: 0; padding: 0; }
+        .container { max-width: 900px; margin: 50px auto; padding: 20px; background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #333; }
+        .flight { border-bottom: 1px solid #ddd; padding: 15px 0; display: flex; justify-content: space-between; align-items: center; }
+        .flight-info { flex: 1; }
+        .flight-info p { margin: 4px 0; }
+        .btn { padding: 8px 15px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; text-decoration: none; }
+        .btn:disabled { background-color: #ccc; cursor: not-allowed; }
+        form { margin: 0; }
+        .search-form { display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; flex-wrap: wrap; }
+        .search-form input, .search-form button { padding: 8px; border-radius: 5px; border: 1px solid #ccc; }
+        .search-form button { background-color: #28a745; color: white; border: none; cursor: pointer; }
+
+        .chat-box {
+            margin-top: 40px;
+            padding: 20px;
+            background: #f7f7f7;
+            border-radius: 10px;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.1);
+        }
+        .chat-input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            margin-bottom: 10px;
+        }
+        .chat-btn {
+            padding: 10px 20px;
+            background: #ff5722;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .ai-response {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-left: 4px solid #ff5722;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Mevcut Uçuşlar</h1>
+
+    <form method="get" class="search-form">
+        <input type="text" name="departure" placeholder="Kalkış Şehri" value="{{ request.GET.departure }}">
+        <input type="text" name="destination" placeholder="Varış Şehri" value="{{ request.GET.destination }}">
+        <input type="date" name="date" value="{{ request.GET.date }}">
+        <button type="submit">Ara</button>
+    </form>
+
+    {% if error %}
+        <p style="color: red; font-weight: bold;">{{ error }}</p>
+    {% endif %}
+
+    {% for flight in flights %}
+        <div class="flight">
+            <div class="flight-info">
+                <p><strong>Gidiş:</strong> {{ flight.departure }} → {{ flight.destination }}</p>
+                <p><strong>Kalkış:</strong> {{ flight.departure_time|date:"d M Y H:i" }}</p>
+                <p><strong>Varış:</strong> {{ flight.arrival_time|date:"d M Y H:i" }}</p>
+                {% if flight.is_full %}
+                    <p style="color: red; font-weight: bold;">Uçuş Doldu</p>
+                {% endif %}
+            </div>
+
+            {% if not flight.is_full %}
+                <div class="flight-reservation">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="flight_id" value="{{ flight.id }}">
+                        <input type="text" name="name" placeholder="Adınız Soyadınız" required>
+                        <input type="email" name="email" placeholder="E-posta" required>
+                        <button type="submit" class="btn">Rezervasyon Yap</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>Hiç uçuş bulunamadı.</p>
+    {% endfor %}
+
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bilet Rezervasyonu</title>
+</head>
+<body>
+
+<h1>{{ flight.flight_number }} - {{ flight.departure }} → {{ flight.destination }}</h1>
+
+{% if messages %}
+    {% for msg in messages %}
+        <p style="color:red;">{{ msg }}</p>
+    {% endfor %}
+{% endif %}
+
+<form method="POST">
+    {% csrf_token %}
+    <label>Ad Soyad:</label><br>
+    <input type="text" name="name" required><br><br>
+
+    <label>Email:</label><br>
+    <input type="email" name="email" required><br><br>
+
+    <button type="submit">Rezervasyonu Tamamla</button>
+</form>
+
+<br>
+<a href="/flights/">Geri dön</a>
+
+</body>
+</html>
